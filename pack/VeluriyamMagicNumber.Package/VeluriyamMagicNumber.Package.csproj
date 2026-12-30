@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<IsPackable>true</IsPackable>
+		<PackageId>VeluriyamMagicNumber</PackageId>
+		<Version>1.0.0</Version>
+		<Authors>Veluriyam</Authors>
+		<Description>通过 [MagicNumber(typeof(ItemID))] 标记方法参数，在调用处识别魔法数字并通过快速操作替换为对应的 Terraria ID 常量。包含 MagicNumberAttribute、Analyzer 和 Code Fix。</Description>
+		<PackageTags>Roslyn;Analyzer;CodeFix;Terraria;tModLoader;VeluriyamMagicNumber;MagicNumber</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageLicenseExpression>GPL-2.0-only</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/Veluriyam-Attic/VeluriyamMagicNumber</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/Veluriyam-Attic/VeluriyamMagicNumber</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts</PackageOutputPath>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\VeluriyamMagicNumber.Attributes\VeluriyamMagicNumber.Attributes.csproj"
+		                  ReferenceOutputAssembly="false"
+		                  PrivateAssets="all" />
+		<ProjectReference Include="..\..\src\VeluriyamMagicNumber.Analyzers\VeluriyamMagicNumber.Analyzers.csproj"
+		                  ReferenceOutputAssembly="false"
+		                  PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\..\src\VeluriyamMagicNumber.Attributes\bin\$(Configuration)\netstandard2.0\VeluriyamMagicNumber.Attributes.dll"
+		      Pack="true"
+		      PackagePath="lib/netstandard2.0" />
+		<None Include="..\..\src\VeluriyamMagicNumber.Analyzers\bin\$(Configuration)\netstandard2.0\VeluriyamMagicNumber.Analyzers.dll"
+		      Pack="true"
+		      PackagePath="analyzers/dotnet/cs" />
+		<None Include="..\..\README.md" Pack="true" PackagePath="\" Link="README.md" />
+		<None Include="..\..\LICENSE" Pack="true" PackagePath="\" Link="LICENSE" />
+	</ItemGroup>
+
+</Project>

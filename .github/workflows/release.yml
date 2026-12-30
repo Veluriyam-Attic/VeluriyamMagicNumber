@@ -1,0 +1,63 @@
+name: Build NuGet package for release
+
+on:
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag for a manual build, for example v1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test
+        run: dotnet test tests/VeluriyamMagicNumber.Tests/VeluriyamMagicNumber.Tests.csproj -c Release --nologo
+
+      - name: Pack NuGet package
+        shell: pwsh
+        run: |
+          $tag = if ('${{ github.event_name }}' -eq 'release') { '${{ github.event.release.tag_name }}' } else { '${{ inputs.tag }}' }
+          $version = $tag.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
+            throw "Release tag '$tag' is not a valid NuGet version. Use a tag such as v1.0.0."
+          }
+
+          dotnet pack pack/VeluriyamMagicNumber.Package/VeluriyamMagicNumber.Package.csproj `
+            -c Release `
+            --nologo `
+            -p:PackageVersion=$version `
+            -p:Version=$version
+
+          Get-ChildItem artifacts\*.nupkg | Select-Object Name, Length
+
+      - name: Keep build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeluriyamMagicNumber-nuget
+          path: artifacts/*.nupkg
+
+      - name: Attach package to GitHub Release
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.nupkg
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
